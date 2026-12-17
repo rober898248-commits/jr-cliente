@@ -1,7 +1,13 @@
 import type { Client, ClientInput, ManagedUser, Role, User } from "../types";
 
-const API_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "http://localhost:3000/api";
+function normalizeApiUrl(raw: string | undefined): string {
+  const fallback = "http://localhost:3000/api";
+  const base = (raw?.trim() || fallback).replace(/\/+$/, "");
+  // Evita el error común de configurar la URL base sin el prefijo /api.
+  return base.endsWith("/api") ? base : `${base}/api`;
+}
+
+const API_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
 export class ApiRequestError extends Error {
   status: number;
